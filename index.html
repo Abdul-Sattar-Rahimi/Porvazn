@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keshar Zir Mine — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Vazirmatn:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Outfit,Vazirmatn,Tahoma,sans-serif;color:var(--ink);min-height:100vh;padding:16px;background:var(--bg);background-attachment:fixed}
+html[lang=fa] body{font-family:Vazirmatn,Tahoma,sans-serif}
+main{max-width:1180px;margin:auto;display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.glass{grid-column:span 12;padding:20px;border-radius:30px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 1px 2px var(--hi),inset 0 -8px 20px var(--shine),0 18px 35px rgba(55,45,85,.18);min-width:0}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:1.6rem}h2{font-size:1.05rem;margin-bottom:12px}small{opacity:.75}
+button,select,input,.btn{font:inherit;color:inherit;border-radius:99px;border:1px solid var(--edge);background:var(--field);padding:10px 18px;outline:0;box-shadow:inset 0 1px 2px var(--hi),0 6px 14px rgba(55,45,85,.18)}
+button,.btn,select{cursor:pointer;position:relative;overflow:hidden;transition:box-shadow .15s,transform .15s}
+button:active,.btn:active,.pressed{transform:translateY(2px) scale(.98);box-shadow:inset 0 5px 12px rgba(55,45,85,.38),inset 0 -2px 4px var(--hi)!important}
+:focus-visible{outline:2px solid #5b45d6!important;outline-offset:2px}
+.primary{background:linear-gradient(120deg,#9a6ee8,#6a5cf0);color:#fff}
+.stat{grid-column:span 3}.stat b{display:block;font-size:1.9rem;margin-top:4px}
+.filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end}
+.filters label{font-size:.8rem;display:grid;gap:4px}.filters select,.filters input{width:100%}
+.wide{grid-column:span 8}.side{grid-column:span 4}
+svg{display:block;width:100%;height:auto;overflow:visible}
+[data-date],[data-plate]{cursor:pointer}rect[data-date]:hover,circle[data-plate]:hover{opacity:.65}
+.rank{display:grid;gap:8px;max-height:370px;overflow:auto;padding:4px}
+.rank button{display:flex;justify-content:space-between;gap:8px;align-items:center;background:linear-gradient(90deg,rgba(47,143,152,.38) var(--w),var(--field) var(--w))}
+html[dir=rtl] .rank button{background:linear-gradient(270deg,rgba(47,143,152,.38) var(--w),var(--field) var(--w))}
+.plate{direction:ltr;display:inline-flex;align-items:stretch;background:#fff;border:2px solid #222;border-radius:7px;overflow:hidden;font:700 .9rem Vazirmatn,Tahoma,sans-serif;color:#111;white-space:nowrap}
+.plate i{width:9px;background:#1747a6}.plate span{padding:2px 7px}.plate em{font-style:normal;border-left:2px solid #222;padding:2px 6px;font-size:.8rem}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:9px;text-align:center;border-bottom:1px solid var(--edge)}th{cursor:pointer}
+tbody tr:hover{background:var(--field)}
+.pager{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:12px}
+dialog{margin:auto;width:min(720px,94vw);max-height:90vh;border-radius:30px;border:1px solid var(--edge);padding:0;overflow:hidden;color:inherit;background:var(--dlg);box-shadow:0 30px 60px rgba(30,20,60,.4)}
+dialog::backdrop{background:rgba(40,35,65,.4);backdrop-filter:blur(8px)}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.mini div{background:var(--field);border-radius:20px;padding:12px;box-shadow:inset 0 1px 2px var(--hi)}.mini b{display:block;font-size:1.25rem}
+#load{text-align:center}#load[hidden]{display:none}
+.ripple{position:absolute;border-radius:50%;width:12px;height:12px;margin:-6px;border:2px solid #7a63ee;animation:r .5s ease-out forwards;pointer-events:none}
+@keyframes r{to{transform:scale(12);opacity:0}}
+@media(max-width:800px){.stat{grid-column:span 6}.wide,.side{grid-column:span 12}body{padding:8px}.stat b{font-size:1.4rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--ink:#1c1a29;--glass:rgba(255,255,255,.34);--field:rgba(255,255,255,.58);--edge:rgba(255,255,255,.78);--shine:rgba(255,255,255,.25);--hi:#fff;--track:rgba(255,255,255,.45);--menu:#f4f1fa;
+--bg:radial-gradient(circle at 10% 0,#f6e3da,transparent 55%),radial-gradient(circle at 100% 0,#646a7e,transparent 50%),radial-gradient(circle at 85% 75%,#9fdbe0,transparent 40%),radial-gradient(circle at 10% 90%,#c7aee8,transparent 45%),#c9bcc4;
+--dlg:linear-gradient(150deg,#faeeea,#ded6f4 55%,#cceaed);color-scheme:light}
+:root[data-theme=dark]{--ink:#eeeaff;--glass:rgba(38,34,62,.5);--field:rgba(255,255,255,.09);--edge:rgba(255,255,255,.16);--shine:rgba(140,120,230,.08);--hi:rgba(255,255,255,.22);--track:rgba(0,0,0,.35);--menu:#27223f;
+--bg:radial-gradient(circle at 10% 0,#4a2f55,transparent 50%),radial-gradient(circle at 100% 0,#1f3a5c,transparent 50%),radial-gradient(circle at 85% 75%,#14505a,transparent 42%),radial-gradient(circle at 10% 90%,#38286b,transparent 45%),#141224;
+--dlg:linear-gradient(150deg,#2f2444,#221f45 55%,#173844);color-scheme:dark}
+*{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input{user-select:text;-webkit-user-select:text}
+option{background:var(--menu);color:var(--ink)}svg text{fill:currentColor}
+::-webkit-scrollbar{width:18px;height:18px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.18);border-radius:99px;box-shadow:inset 0 0 0 1px var(--edge)}
+::-webkit-scrollbar-thumb{min-height:60px;min-width:60px;border-radius:99px;border:3px solid transparent;background:linear-gradient(160deg,rgba(176,140,245,.5),rgba(106,92,240,.38) 55%,rgba(47,143,152,.42)) padding-box;box-shadow:inset 0 0 0 4px rgba(255,255,255,.22),inset 0 2px 8px rgba(255,255,255,.7)}
+::-webkit-scrollbar-thumb:hover{border-width:2px;background-color:rgba(122,99,238,.3)}::-webkit-scrollbar-corner{background:transparent}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-color:rgba(122,99,238,.45) transparent}}
+html.lock{overflow:hidden}
+.dbody{max-height:90vh;overflow:auto;padding:22px;overscroll-behavior:contain}
+dialog::-webkit-scrollbar{display:none}
+.ic{width:20px;height:20px;display:inline-block;vertical-align:middle;overflow:visible}
+.icon{width:46px;height:46px;padding:0;vertical-align:middle}
+.sun,:root[data-theme=dark] .moon,#snd .off,#snd.mute .on{display:none}
+:root[data-theme=dark] .sun,#snd.mute .off{display:inline-block}
+#dl .ic{margin-inline-end:8px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+</style>
+</head>
+<body>
+<main>
+<header class="glass">
+<div><h1 data-t="title"></h1><small data-t="owner"></small></div>
+<div><button id="lang"></button> <button id="theme" class="icon"><svg class="ic sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></svg><svg class="ic moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button> <button id="snd" class="icon"><svg class="ic on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg><svg class="ic off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l6 6M22 9l-6 6"/></svg></button> <button id="dl" class="primary" hidden><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg><span data-t="download"></span></button></div>
+</header>
+<section class="glass" id="load"><p id="status"></p><p style="margin-top:12px"><input id="pick" type="file" accept=".xlsx"></p></section>
+<section class="glass filters">
+<label><span data-t="plate"></span><select id="fp"></select></label>
+<label><span data-t="from"></span><select id="fa"></select></label>
+<label><span data-t="to"></span><select id="fb"></select></label>
+<label><span data-t="min"></span><input id="mn" type="number" step="0.1" min="0"></label>
+<label><span data-t="max"></span><input id="mx" type="number" step="0.1" min="0"></label>
+<button id="reset" data-t="reset"></button>
+</section>
+<div id="stats" style="display:contents"></div>
+<section class="glass"><h2 data-t="daily"></h2><div class="scroll"><div id="daily" style="min-width:620px"></div></div></section>
+<section class="glass wide"><h2 data-t="rank"></h2><div class="rank" id="rank"></div></section>
+<section class="glass side"><h2 data-t="share"></h2><div id="donut"></div></section>
+<section class="glass"><h2 data-t="records"></h2><div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<div class="pager"><button id="prev" data-t="prev"></button><span id="pg"></span><button id="next" data-t="next"></button></div></section>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const T={
+en:{title:'Keshar Zir Mine',owner:'Mohammad Porvazn — material haulage dashboard',download:'Download Excel',loading:'Reading the Excel file…',fail:'Porvazn.xlsx could not be read. Upload it next to this page, or choose it below.',plate:'Plate number',from:'From date',to:'To date',min:'Min net (tons)',max:'Max net (tons)',reset:'Clear filters',all:'All',total:'Total net (tons)',trips:'Trips',avg:'Average per trip (tons)',trucks:'Trucks',daily:'Tonnage per day (click a bar to filter)',rank:'Trucks by tonnage (click for profile)',share:'Share of tonnage',records:'Records',prev:'Previous',next:'Next',others:'Others',row:'Row',date:'Date',receipt:'Receipt',ton:'Net (tons)',load:'Load type',close:'Close',place:'Rank',part:'Share of all',days:'Active days',best:'Heaviest trip',low:'Lightest trip',none:'No records match these filters.',iran:'ایران'},
+fa:{title:'معدن کشارزیر',owner:'محمد Porvazn — داشبورد حمل مصالح',download:'دانلود اکسل',loading:'در حال خواندن فایل اکسل…',fail:'فایل Porvazn.xlsx خوانده نشد. آن را کنار همین صفحه آپلود کنید یا از دکمهٔ زیر انتخابش کنید.',plate:'شماره پلاک',from:'از تاریخ',to:'تا تاریخ',min:'حداقل تناژ (تن)',max:'حداکثر تناژ (تن)',reset:'پاک کردن فیلترها',all:'همه',total:'جمع تناژ خالص (تن)',trips:'تعداد سرویس',avg:'میانگین هر سرویس (تن)',trucks:'تعداد خودرو',daily:'تناژ روزانه (برای فیلتر روی ستون بزنید)',rank:'خودروها بر اساس تناژ (برای پروفایل بزنید)',share:'سهم از تناژ',records:'ثبت‌ها',prev:'قبلی',next:'بعدی',others:'سایر',row:'ردیف',date:'تاریخ',receipt:'قبض',ton:'تناژ خالص (تن)',load:'نوع بار',close:'بستن',place:'رتبه',part:'سهم از کل',days:'روزهای فعال',best:'سنگین‌ترین سرویس',low:'سبک‌ترین سرویس',none:'با این فیلترها ردیفی پیدا نشد.',iran:'ایران'}};
+let lang='fa',DATA=[],view=[],buf=null,fname='',page=0,sort={k:'row',d:1},sound=true,ac;
+const t=k=>T[lang][k];
+const num=(n,d=1)=>n.toLocaleString(lang==='fa'?'fa-IR':'en-US',{maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const latin=s=>String(s).replace(/[۰-۹٠-٩]/g,d=>d.charCodeAt(0)&15).trim();
+const sum=a=>a.reduce((s,r)=>s+r.ton,0);
+const group=(a,k)=>a.reduce((m,r)=>((m[r[k]]??=[]).push(r),m),{});
+const ranked=a=>Object.entries(group(a,'plate')).map(([p,r])=>({p,r,s:sum(r)})).sort((a,b)=>b.s-a.s);
+function plate(p){const m=latin(p).replace(/\s/g,'').match(/^(\d{2})(\D+?)(\d{3})ایران(\d{2})$/);
+return m?`<span class="plate"><i></i><span dir="rtl">\u2066${m[1]}\u2069 ${esc(m[2])} \u2066${m[3]}\u2069</span><em>${t('iran')} ${m[4]}</em></span>`:`<span class="plate"><i></i><span>${esc(p)}</span></span>`}
+
+/* خواندن xlsx بدون کتابخانه */
+async function readXlsx(ab){
+const v=new DataView(ab),u=new Uint8Array(ab),dec=new TextDecoder(),files={};
+let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+if(e<0)throw 0;
+let p=v.getUint32(e+16,true);
+for(let i=v.getUint16(e+10,true);i>0;i--){
+const m=v.getUint16(p+10,true),size=v.getUint32(p+20,true),n=v.getUint16(p+28,true),off=v.getUint32(p+42,true);
+const name=dec.decode(u.subarray(p+46,p+46+n)),start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);
+files[name]={m,d:u.subarray(start,start+size)};p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+const xml=async name=>{const f=files[name];if(!f)return null;
+const s=f.m?await new Response(new Blob([f.d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():dec.decode(f.d);
+return new DOMParser().parseFromString(s,'application/xml')};
+const tags=(x,n)=>x?[...x.getElementsByTagNameNS('*',n)]:[];
+const text=x=>tags(x,'t').map(n=>n.textContent).join('');
+const shared=tags(await xml('xl/sharedStrings.xml'),'si').map(text);
+const sheet=Object.keys(files).filter(n=>/^xl\/worksheets\/.*\.xml$/.test(n)).sort()[0];
+const out=[];
+for(const row of tags(await xml(sheet),'row')){
+const c={};
+for(const x of tags(row,'c')){const col=x.getAttribute('r').replace(/\d/g,''),type=x.getAttribute('t'),val=tags(x,'v')[0]?.textContent??'';
+c[col]=type==='s'?shared[val]:type==='inlineStr'?text(x):val}
+const kg=Number(latin(c.D??'').replace(/[,٬ ]/g,'')),date=latin(c.B??'');
+if(!date||!(kg>0))continue;
+out.push({row:+latin(c.A??0),date,receipt:latin(c.C??''),ton:kg/1000,plate:latin(c.E??'—'),load:(c.F??'').trim()})}
+return out}
+async function use(ab){
+const rows=await readXlsx(ab);if(!rows.length)throw 0;
+DATA=rows;buf=ab;$('load').hidden=true;$('dl').hidden=false;options();apply()}
+function options(){
+const keep=['fp','fa','fb'].map(i=>$(i).value),dates=[...new Set(DATA.map(r=>r.date))].sort();
+const opt=a=>`<option value="">${t('all')}</option>`+a.map(x=>`<option value="${esc(x)}">\u2066${esc(x)}\u2069</option>`).join('');
+$('fp').innerHTML=opt([...new Set(DATA.map(r=>r.plate))].sort());$('fa').innerHTML=$('fb').innerHTML=opt(dates);
+['fp','fa','fb'].forEach((i,n)=>$(i).value=keep[n])}
+function apply(){
+const p=$('fp').value,a=$('fa').value,b=$('fb').value,mn=+$('mn').value||0,mx=+$('mx').value||1e9;
+view=DATA.filter(r=>(!p||r.plate===p)&&(!a||r.date>=a)&&(!b||r.date<=b)&&r.ton>=mn&&r.ton<=mx);page=0;render()}
+function bars(a,click){
+const d=Object.entries(group(a,'date')).sort((x,y)=>x[0].localeCompare(y[0])),max=Math.max(1,...d.map(x=>sum(x[1]))),w=1000/Math.max(d.length,1);
+return `<svg viewBox="0 0 1000 250" direction="ltr"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8b63ea"/><stop offset="1" stop-color="#62b9bb"/></linearGradient></defs>${d.map(([date,r],i)=>{const s=sum(r),h=s/max*200,x=i*w+w*.15,bw=Math.min(w*.7,60);
+return `<rect ${click?`data-date="${esc(date)}"`:''} x="${x}" y="${220-h}" width="${bw}" height="${h}" rx="${Math.min(9,bw/2)}" fill="url(#g)"><title>${esc(date)} | ${num(s)} | ${t('trips')}: ${num(r.length)}</title></rect>${d.length<=12||i%Math.ceil(d.length/12)===0?`<text x="${x+bw/2}" y="240" text-anchor="middle" font-size="12">${esc(date.slice(-5))}</text><text x="${x+bw/2}" y="${212-h}" text-anchor="middle" font-size="12">${num(s,0)}</text>`:''}`}).join('')}</svg>`}
+function render(){
+const total=sum(view),R=ranked(view),max=R[0]?.s||1;
+$('stats').innerHTML=[['total',num(total)],['trips',num(view.length)],['avg',num(view.length?total/view.length:0,2)],['trucks',num(R.length)]].map(([k,v])=>`<section class="glass stat">${t(k)}<b>${v}</b></section>`).join('');
+$('daily').innerHTML=view.length?bars(view,true):t('none');
+$('rank').innerHTML=R.map(x=>`<button data-plate="${esc(x.p)}" style="--w:${x.s/max*100}%">${plate(x.p)}<span>${num(x.s)} <small>(${num(x.r.length)})</small></span></button>`).join('')||t('none');
+const parts=R.slice(0,5).map(x=>[x.p,x.s]),rest=total-parts.reduce((s,x)=>s+x[1],0),C=['#6a5cf0','#2f8f98','#e8a526','#d65f87','#4c86d9','#8d8a99'];
+if(rest>.001)parts.push(['',rest]);let off=25;
+$('donut').innerHTML=`<svg viewBox="0 0 42 42" style="max-width:220px;margin:auto">${parts.map(([p,s],i)=>{const q=s/total*100,c=`<circle ${p?`data-plate="${esc(p)}"`:''} cx="21" cy="21" r="15.915" fill="none" stroke="${C[i]}" stroke-width="7" stroke-dasharray="${q} ${100-q}" stroke-dashoffset="${off}"/>`;off-=q;return c}).join('')}<text x="21" y="22.5" text-anchor="middle" font-size="4.5" font-weight="700">${num(total,0)}</text></svg>${parts.map(([p,s],i)=>`<p style="margin-top:8px;display:flex;gap:8px;align-items:center"><i class="dot" style="background:${C[i]}"></i>${p?plate(p):t('others')}<span>${num(s/total*100)}%</span></p>`).join('')}`;
+table()}
+function table(){
+const cols=['row','date','receipt','ton','plate','load'],{k,d}=sort;
+const a=[...view].sort((x,y)=>d*String(x[k]).localeCompare(String(y[k]),'en',{numeric:true}));
+const pages=Math.max(1,Math.ceil(a.length/25));page=Math.min(Math.max(page,0),pages-1);
+$('th').innerHTML='<tr>'+cols.map(c=>`<th data-sort="${c}">${t(c)}${c===k?(`<svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`.replace('<svg',d>0?'<svg style="transform:rotate(180deg)"':'<svg')):''}</th>`).join('')+'</tr>';
+$('tb').innerHTML=a.slice(page*25,page*25+25).map(r=>`<tr><td>${num(r.row,0)}</td><td dir="ltr">${esc(r.date)}</td><td>${esc(r.receipt)}</td><td>${num(r.ton,3)}</td><td><button data-plate="${esc(r.plate)}">${plate(r.plate)}</button></td><td>${esc(r.load)}</td></tr>`).join('')||`<tr><td colspan="6">${t('none')}</td></tr>`;
+$('pg').textContent=`${num(page+1)} / ${num(pages)}`}
+/* پروفایل هر خودرو */
+function profile(p){
+const base=view.some(r=>r.plate===p)?view:DATA,R=ranked(base),i=R.findIndex(x=>x.p===p),{r,s}=R[i],tons=r.map(x=>x.ton);
+const info=[['total',num(s)],['trips',num(r.length)],['avg',num(s/r.length,2)],['place',`${num(i+1)} / ${num(R.length)}`],['part',num(s/sum(base)*100)+'%'],['days',num(new Set(r.map(x=>x.date)).size)],['best',num(Math.max(...tons),2)],['low',num(Math.min(...tons),2)]];
+$('dlg').innerHTML=`<div class="dbody"><div style="display:flex;justify-content:space-between;align-items:center"><div style="zoom:1.6">${plate(p)}</div><button data-close>${t('close')}</button></div><div class="mini">${info.map(([k,v])=>`<div>${t(k)}<b>${v}</b></div>`).join('')}</div>${bars(r,false)}<div class="scroll" style="max-height:260px;margin-top:14px"><table><tr>${['date','receipt','ton','load'].map(k=>`<th>${t(k)}</th>`).join('')}</tr>${[...r].reverse().map(x=>`<tr><td dir="ltr">${esc(x.date)}</td><td>${esc(x.receipt)}</td><td>${num(x.ton,3)}</td><td>${esc(x.load)}</td></tr>`).join('')}</table></div></div>`;
+$('dlg').showModal();document.documentElement.classList.add('lock')}
+$('dlg').onclose=()=>document.documentElement.classList.remove('lock');
+/* صدای کلیک موجی */
+function wave(){
+if(!sound)return;ac??=new AudioContext();ac.resume();
+[0,.07,.14].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+d;
+o.frequency.setValueAtTime(880-i*130,s);o.frequency.exponentialRampToValueAtTime(260,s+.12);
+g.gain.setValueAtTime(.16/(i+1),s);g.gain.exponentialRampToValueAtTime(.001,s+.16);
+o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.17)})}
+document.addEventListener('click',e=>{
+const el=e.target.closest('button,.btn,[data-date],[data-plate],[data-sort]');if(!el)return;
+wave();
+const w=document.createElement('span');w.className='ripple';w.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;z-index:99`;
+($('dlg').open?$('dlg'):document.body).appendChild(w);setTimeout(()=>w.remove(),500);
+if(el.hasAttribute('data-close'))$('dlg').close();
+else if(el.dataset.date){$('fa').value=$('fb').value=el.dataset.date;apply()}
+else if(el.dataset.plate)profile(el.dataset.plate);
+else if(el.dataset.sort){sort={k:el.dataset.sort,d:sort.k===el.dataset.sort?-sort.d:1};table()}});
+function setLang(l){
+lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='fa'?'rtl':'ltr';
+document.querySelectorAll('[data-t]').forEach(x=>x.textContent=t(x.dataset.t));
+$('lang').textContent=l==='en'?'فارسی':'English';
+if(DATA.length){options();render()}else $('status').textContent=t('loading')}
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const theme=m=>{document.documentElement.dataset.theme=m;store('kz-theme',m)};
+theme(store('kz-theme')||'light');
+$('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('lang').onclick=()=>{setLang(lang==='en'?'fa':'en');store('kz-lang',lang)};
+$('snd').onclick=()=>{sound=!sound;$('snd').classList.toggle('mute',!sound)};
+['fp','fa','fb','mn','mx'].forEach(i=>$(i).oninput=apply);
+$('reset').onclick=()=>{['fp','fa','fb','mn','mx'].forEach(i=>$(i).value='');apply()};
+$('prev').onclick=()=>{page--;table()};$('next').onclick=()=>{page++;table()};
+$('dl').onclick=()=>{
+$('dl').classList.add('pressed');setTimeout(()=>$('dl').classList.remove('pressed'),600);
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf]));a.download=fname;document.body.appendChild(a);a.click();a.remove()};
+/* پیدا کردن خودکار فایل اکسل کنار همین صفحه */
+async function findFiles(){
+return ['Porvazn.xlsx']}
+async function start(){
+for(const n of await findFiles()){
+try{const r=await fetch('./'+encodeURIComponent(n),{cache:'no-store'});if(!r.ok)continue;fname=n;await use(await r.arrayBuffer());return}catch(e){console.warn(n,e)}}
+throw 0}
+/* انتخاب دستی فایل، وقتی خواندن خودکار ممکن نیست */
+$('pick').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+try{fname=f.name;await use(await f.arrayBuffer())}catch(x){$('status').textContent=t('fail')}};
+setLang(store('kz-lang')||'fa');
+start().catch(()=>$('status').textContent=t('fail'));
+</script>
+</body>
+</html>
